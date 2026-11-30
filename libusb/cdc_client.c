@@ -12,12 +12,22 @@
  */
 
 
+#include <board_config.h>
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/list.h>
 #include <usbclient.h>
 #include "cdc_client.h"
+
+#ifndef USB_CDC_VENDOR_ID
+#define USB_CDC_VENDOR_ID 0x16f9
+#endif
+
+#ifndef USB_CDC_PRODUCT_ID
+#define USB_CDC_PRODUCT_ID 0x0003
+#endif
+
 
 struct {
 	usb_desc_list_t *descList;
@@ -56,8 +66,8 @@ static const usb_device_desc_t dDev = {
 	.bDeviceSubClass = 0,
 	.bDeviceProtocol = 0,
 	.bMaxPacketSize0 = 64,
-	.idVendor = 0x16f9,
-	.idProduct = 0x0003,
+	.idVendor = USB_CDC_VENDOR_ID,
+	.idProduct = USB_CDC_PRODUCT_ID,
 	.bcdDevice = 0x0200,
 	.iManufacturer = 1,
 	.iProduct = 2,
