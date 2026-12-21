@@ -48,6 +48,13 @@ typedef struct devOid {
 struct {
 	handle_t lock;
 	handle_t cond;
+
+	/*
+	 * With multiple HCDs, these buffers would be shared between them,
+	 * so their concurrent use in usb_devCtrl would be unsafe.
+	 * TODO: probably the caller of usb_devCtrl (a HCD) should provide
+	 * the buffers by itself.
+	 */
 	char *ctrlBuf;
 	char *setupBuf;
 
@@ -75,7 +82,6 @@ int usb_devCtrl(usb_dev_t *dev, usb_dir_t dir, usb_setup_packet_t *setup, char *
 		memcpy(usbdev_common.ctrlBuf, buf, len);
 
 	if ((ret = usb_transferSubmit(&t, dev->ctrlPipe, &usbdev_common.cond)) != 0) {
-		mutexUnlock(usbdev_common.lock);
 		return ret;
 	}
 
