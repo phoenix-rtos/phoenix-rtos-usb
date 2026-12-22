@@ -109,6 +109,20 @@ int usb_setConfiguration(usb_driver_t *drv, unsigned pipe, int conf)
 }
 
 
+int usb_setInterface(usb_driver_t *drv, unsigned pipe, int iface, int alt)
+{
+	usb_setup_packet_t setup = (usb_setup_packet_t) {
+		.bmRequestType = REQUEST_DIR_HOST2DEV | REQUEST_TYPE_STANDARD | REQUEST_RECIPIENT_INTERFACE,
+		.bRequest = REQ_SET_INTERFACE,
+		.wValue = alt,
+		.wIndex = iface,
+		.wLength = 0,
+	};
+
+	return usb_transferControl(drv, pipe, &setup, NULL, 0, usb_dir_out);
+}
+
+
 int usb_clearFeatureHalt(usb_driver_t *drv, unsigned pipe, int ep)
 {
 	usb_setup_packet_t setup = (usb_setup_packet_t) {
@@ -170,14 +184,15 @@ void usb_dumpConfigurationDescriptor(FILE *stream, usb_configuration_desc_t *des
 }
 
 
-void usb_dumpInferfaceDesc(FILE *stream, usb_interface_desc_t *descr)
+void usb_dumpInterfaceDesc(FILE *stream, usb_interface_desc_t *descr)
 {
 	fprintf(stream, "INTERFACE DESCRIPTOR:\n");
 	fprintf(stream, "\tbLength: %d\n", descr->bLength);
 	fprintf(stream, "\tbDescriptorType: 0x%x\n", descr->bDescriptorType);
 	fprintf(stream, "\tbInterfaceNumber: %d\n", descr->bInterfaceNumber);
+	fprintf(stream, "\tbAlternateSetting: %d\n", descr->bAlternateSetting);
 	fprintf(stream, "\tbNumEndpoints: %d\n", descr->bNumEndpoints);
-	fprintf(stream, "\tbInterfaceClass: %x\n", descr->bInterfaceClass);
+	fprintf(stream, "\tbInterfaceClass: 0x%x\n", descr->bInterfaceClass);
 	fprintf(stream, "\tbInterfaceSubClass: 0x%x\n", descr->bInterfaceSubClass);
 	fprintf(stream, "\tbInterfaceProtocol: 0x%x\n", descr->bInterfaceProtocol);
 	fprintf(stream, "\tiInterface: %d\n", descr->iInterface);
@@ -212,11 +227,6 @@ int usb_modeswitchHandle(usb_driver_t *drv, usb_devinfo_t *dev, const usb_modesw
 
 	pipeCtrl = usb_open(drv, dev, usb_transfer_control, 0);
 	if (pipeCtrl < 0) {
-		return -EINVAL;
-	}
-
-	ret = usb_setConfiguration(drv, pipeCtrl, 1);
-	if (ret != 0) {
 		return -EINVAL;
 	}
 

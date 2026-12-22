@@ -253,6 +253,9 @@ int usb_transferAsync(usb_driver_t *drv, unsigned pipe, unsigned urbid, size_t s
 int usb_setConfiguration(usb_driver_t *drv, unsigned pipe, int conf);
 
 
+int usb_setInterface(usb_driver_t *drv, unsigned pipe, int iface, int alt);
+
+
 int usb_urbAlloc(usb_driver_t *drv, unsigned pipe, void *data, usb_dir_t dir, size_t size, int type);
 
 
@@ -268,7 +271,7 @@ void usb_dumpDeviceDescriptor(FILE *stream, usb_device_desc_t *descr);
 void usb_dumpConfigurationDescriptor(FILE *stream, usb_configuration_desc_t *descr);
 
 
-void usb_dumpInferfaceDesc(FILE *stream, usb_interface_desc_t *descr);
+void usb_dumpInterfaceDesc(FILE *stream, usb_interface_desc_t *descr);
 
 
 void usb_dumpEndpointDesc(FILE *stream, usb_endpoint_desc_t *descr);
